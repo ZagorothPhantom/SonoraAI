@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clean Dark Chat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: #0f0f0f; 
+            color: #e0e0e0;
+            display: flex; 
+            justify-content: center;
+            align-items: center;
+            height: 100vh; 
+            margin: 0; 
+        }
+
+        /* The Main Rounded Container */
+        .chat-container {
+            width: 95%;
+            max-width: 700px;
+            height: 85vh;
+            background: #181818;
+            border-radius: 25px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            overflow: hidden;
+            border: 1px solid #2a2a2a;
+        }
+
+        /* Purple Title Header */
+        .header {
+            padding: 20px;
+            text-align: center;
+            background: #1e1e1e;
+            font-weight: bold;
+            font-size: 1.4rem;
+            color: #a855f7; /* Vibrant Purple */
+            border-bottom: 1px solid #2a2a2a;
+            letter-spacing: 1px;
+        }
+
+        /* Visible Chat Area (No Bubbles) */
+        #chat-box { 
+            flex: 1; 
+            overflow-y: auto; 
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        #chat-box::-webkit-scrollbar { width: 4px; }
+        #chat-box::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+
+        /* Clean Text Layout */
+        .msg { 
+            max-width: 100%; 
+            line-height: 1.6;
+            font-size: 1rem;
+            border-left: 2px solid transparent;
+            padding-left: 10px;
+        }
+        
+        /* Label style instead of bubble */
+        .user { 
+            color: #ffffff;
+            border-left: 2px solid #a855f7; /* Purple accent for user */
+        }
+        .user::before {
+            content: "YOU";
+            display: block;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #a855f7;
+            margin-bottom: 4px;
+        }
+
+        .bot { 
+            color: #cccccc; 
+            border-left: 2px solid #444; /* Grey accent for AI */
+        }
+        .bot::before {
+            content: "AI";
+            display: block;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        /* Input Area */
+        .input-area { 
+            padding: 25px; 
+            background: #1e1e1e; 
+            display: flex; 
+            gap: 12px;
+            border-top: 1px solid #2a2a2a;
+        }
+        input { 
+            flex: 1; 
+            padding: 14px 20px; 
+            background: #0f0f0f;
+            border: 1px solid #333; 
+            border-radius: 12px; 
+            color: white;
+            outline: none;
+            transition: border 0.3s;
+        }
+        input:focus { border-color: #a855f7; }
+
+        button { 
+            padding: 0 25px; 
+            background: #a855f7; 
+            color: white; 
+            border: none; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        button:hover { background: #9333ea; }
+        button:active { transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <div class="header">Sonora</div>
+        <div id="chat-box">
+        </div>
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Ask me anything..." onkeypress="if(event.key === 'Enter') send()">
+            <button onclick="send()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        async function send() {
+            const input = document.getElementById('user-input');
+            const chatBox = document.getElementById('chat-box');
+            const val = input.value.trim();
+            if (!val) return;
+
+            chatBox.innerHTML += `<div class="msg user">${val}</div>`;
+            input.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({message: val})
+                });
+                const data = await response.json();
+                
+                chatBox.innerHTML += `<div class="msg bot">${data.response}</div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            } catch (err) {
+                chatBox.innerHTML += `<div class="msg bot" style="color: #ef4444;">Connection error. Is the Flask server running?</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
